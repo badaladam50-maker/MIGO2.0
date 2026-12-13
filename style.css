@@ -1,0 +1,148 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #000000;
+  --panel: #080808;
+  --card: #101010;
+  --line: #242424;
+  --blue: #168BFF;
+  --light-blue: #70B9FF;
+  --muted: #888888;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  padding-bottom: 90px;
+}
+
+.topbar {
+  height: 65px;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: var(--blue);
+}
+
+.profile-button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--light-blue);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+#app {
+  max-width: 760px;
+  margin: auto;
+  padding: 22px 18px;
+}
+
+.welcome {
+  padding: 25px;
+  background: linear-gradient(145deg, #10243a, #080808);
+  border: 1px solid #1b3854;
+  border-radius: 22px;
+  margin-bottom: 20px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.welcome p {
+  color: #aab6c2;
+  margin: 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 17px;
+  font-weight: 700;
+}
+
+.secondary {
+  background: #171717;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 15px;
+}
+
+.navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 76px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: rgba(5, 5, 5, 0.96);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  backdrop-filter: blur(18px);
+}
+
+.navigation button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.navigation button.active {
+  color: var(--light-blue);
+}
+
+input {
+  background: #090909;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  color: white;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  #app {
+    padding: 30px;
+  }
+}
