@@ -1,0 +1,291 @@
+
+const app = document.getElementById("app");
+
+let data = JSON.parse(localStorage.getItem("migoData") || "null") || {
+  name: "MIGO User",
+  id: "MIGO-0001",
+  stars: 2500,
+  friends: ["Александр", "Мария", "Даниил"],
+  chats: [
+    {name: "Александр", messages: ["Привет! Добро пожаловать в MIGO."]},
+    {name: "MIGO Team", messages: ["Добро пожаловать в MIGO Team!"]}
+  ],
+  gifts: [],
+  nfts: []
+};
+
+let currentChat = null;
+
+function save() {
+  localStorage.setItem("migoData", JSON.stringify(data));
+}
+
+function header(title, subtitle = "") {
+  return `
+    <div class="page-head">
+      <h2>${title}</h2>
+      <p class="muted">${subtitle}</p>
+    </div>
+  `;
+}
+
+function showPage(page) {
+  currentChat = null;
+
+  document.querySelectorAll(".navigation button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  if (page === "chats") renderChats();
+  if (page === "friends") renderFriends();
+  if (page === "gifts") renderGifts();
+  if (page === "nft") renderNFT();
+  if (page === "profile") renderProfile();
+}
+
+function renderChats() {
+  app.innerHTML = header("Чаты", "Твои разговоры в MIGO") +
+    `<button class="primary" id="newChat">＋ Новый чат</button>
+     <div id="chatList"></div>`;
+
+  drawChats();
+
+  document.getElementById("newChat").onclick = () => {
+    const name = prompt("Название чата или группы:");
+    if (!name || !name.trim()) return;
+
+    data.chats.push({name: name.trim(), messages: []});
+    save();
+    renderChats();
+  };
+}
+
+function drawChats() {
+  const list = document.getElementById("chatList");
+
+  list.innerHTML = data.chats.map((chat, index) => `
+    <div class="card chat-item" data-index="${index}">
+      <strong>${escapeHTML(chat.name)}</strong>
+      <p>${escapeHTML(chat.messages.at(-1) || "Начни общение")}</p>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".chat-item").forEach(item => {
+    item.onclick = () => openChat(Number(item.dataset.index));
+  });
+}
+
+function openChat(index) {
+  currentChat = index;
+  const chat = data.chats[index];
+
+  app.innerHTML = `
+    <button class="secondary" id="back">← Назад</button>
+    <h2>${escapeHTML(chat.name)}</h2>
+    <div id="messages">
+      ${chat.messages.map(message =>
+        `<div class="card">${escapeHTML(message)}</div>`
+      ).join("")}
+    </div>
+    <form id="messageForm">
+      <input id="messageInput" placeholder="Написать сообщение..." required>
+      <button class="primary">Отправить</button>
+    </form>
+  `;
+
+  document.getElementById("back").onclick = renderChats;
+
+  document.getElementById("messageForm").onsubmit = event => {
+    event.preventDefault();
+
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    chat.messages.push(text);
+    save();
+    openChat(index);
+  };
+}
+
+function renderFriends() {
+  app.innerHTML = header("Друзья", "Твои люди в MIGO") +
+    `<button class="primary" id="addFriend">＋ Добавить друга</button>
+     <div id="friendList"></div>`;
+
+  drawFriends();
+
+  document.getElementById("addFriend").onclick = () => {
+    const name = prompt("Имя друга:");
+
+    if (!name || !name.trim()) return;
+
+    data.friends.push(name.trim());
+    save();
+    renderFriends();
+  };
+}
+
+function drawFriends() {
+  document.getElementById("friendList").innerHTML =
+    data.friends.map((friend, index) => `
+      <div class="card">
+        <strong>${escapeHTML(friend)}</strong>
+        <button class="secondary" data-friend="${index}">Написать</button>
+      </div>
+    `).join("");
+
+  document.querySelectorAll("[data-friend]").forEach(button => {
+    button.onclick = () => {
+      const friend = data.friends[Number(button.dataset.friend)];
+      let index = data.chats.findIndex(chat => chat.name === friend);
+
+      if (index === -1) {
+        data.chats.push({name: friend, messages: []});
+        save();
+        index = data.chats.length - 1;
+      }
+
+      openChat(index);
+    };
+  });
+}
+
+const gifts = [
+  ["💎", "Blue Diamond", 300],
+  ["🎁", "Mystery Box", 150],
+  ["🌹", "Neon Rose", 80],
+  ["🪐", "Mini Galaxy", 500]
+];
+
+function renderGifts() {
+  app.innerHTML = header("MIGO Gifts", "Виртуальные подарки") +
+    `<div class="card">
+      <h3>✦ ${data.stars} Stars</h3>
+      <p>Твой демонстрационный баланс</p>
+    </div>
+    <div id="giftList"></div>`;
+
+  document.getElementById("giftList").innerHTML = gifts.map((gift, index) => `
+    <div class="card">
+      <h2>${gift[0]} ${gift[1]}</h2>
+      <p>${gift[2]} Stars</p>
+      <button class="primary" data-gift="${index}">Выбрать</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-gift]").forEach(button => {
+    button.onclick = () => {
+      const gift = gifts[Number(button.dataset.gift)];
+      data.gifts.push(gift[1]);
+      save();
+      alert(gift[1] + " добавлен в демо-список подарков!");
+    };
+  });
+}
+
+const nfts = [
+  ["👑", "Royal Crown", "Legendary", 2500],
+  ["💠", "Blue Diamond", "Epic", 900],
+  ["🌌", "Galaxy", "Mythic", 5000],
+  ["🥚", "Emerald Egg", "Rare", 450],
+  ["🔥", "Cyber Phoenix", "Legendary", 2200],
+  ["💙", "Crystal Heart", "Epic", 750],
+  ["⌛", "Time Keeper", "Legendary", 1800],
+  ["🦋", "Neon Butterfly", "Rare", 350],
+  ["🦁", "Golden Lion", "Mythic", 4500],
+  ["🔮", "MIGO Orb", "Epic", 1000]
+];
+
+function renderNFT() {
+  app.innerHTML = header("MIGO NFT", "Genesis Collection") +
+    `<div class="card">
+      <h3>✦ ${data.stars} Stars</h3>
+      <p>Твоя демо-коллекция: ${data.nfts.length} предметов</p>
+    </div>
+    <div id="nftList"></div>`;
+
+  document.getElementById("nftList").innerHTML = nfts.map((nft, index) => `
+    <div class="card">
+      <div style="font-size:35px">${nft[0]}</div>
+      <h3>${nft[1]}</h3>
+      <p>${nft[2]} · ${nft[3]} Stars</p>
+      <button class="primary" data-nft="${index}">Открыть</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-nft]").forEach(button => {
+    button.onclick = () => {
+      const nft = nfts[Number(button.dataset.nft)];
+
+      if (data.nfts.includes(nft[1])) {
+        alert("Этот NFT уже в коллекции!");
+        return;
+      }
+
+      if (data.stars < nft[3]) {
+        alert("Недостаточно демо-Stars!");
+        return;
+      }
+
+      if (!confirm(`Открыть ${nft[1]} за ${nft[3]} Stars?`)) return;
+
+      data.stars -= nft[3];
+      data.nfts.push(nft[1]);
+      save();
+
+      alert(`✨ ${nft[1]} добавлен в коллекцию!`);
+      renderNFT();
+    };
+  });
+}
+
+function renderProfile() {
+  app.innerHTML = header("Мой профиль", "Твой MIGO ID") +
+    `<div class="card">
+      <h1>◉ ${escapeHTML(data.name)}</h1>
+      <p>${escapeHTML(data.id)}</p>
+      <p>✦ ${data.stars} Stars</p>
+      <p>Друзья: ${data.friends.length}</p>
+      <p>NFT: ${data.nfts.length}</p>
+    </div>
+    <div class="card">
+      <label>Имя профиля</label>
+      <input id="profileName" value="${escapeHTML(data.name)}">
+      <button class="primary" id="saveProfile">Сохранить</button>
+    </div>
+    <div class="card">
+      <h3>Мои подарки</h3>
+      <p>${data.gifts.map(escapeHTML).join(", ") || "Пока нет подарков"}</p>
+      <h3>Мои NFT</h3>
+      <p>${data.nfts.map(escapeHTML).join(", ") || "Пока нет NFT"}</p>
+    </div>`;
+
+  document.getElementById("saveProfile").onclick = () => {
+    const name = document.getElementById("profileName").value.trim();
+    if (name) data.name = name;
+    save();
+    renderProfile();
+  };
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+document.querySelectorAll(".navigation button").forEach(button => {
+  button.onclick = () => showPage(button.dataset.page);
+});
+
+document.getElementById("profileButton").onclick = () => {
+  showPage("profile");
+};
+
+showPage("chats");
