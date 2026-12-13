@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>MIGO 2.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <h1 class="logo">MIGO<span>.</span></h1>
+    <button id="profileButton" class="profile-button">●</button>
+  </header>
+
+  <main id="app">
+    <section class="welcome">
+      <h2>Welcome to MIGO</h2>
+      <p>Your world. Your people. Your MIGO.</p>
+    </section>
+  </main>
+
+  <nav class="navigation">
+    <button data-page="chats" class="active">Чаты</button>
+    <button data-page="friends">Друзья</button>
+    <button data-page="gifts">Gifts</button>
+    <button data-page="nft">NFT</button>
+    <button data-page="profile">Профиль</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
